@@ -9,13 +9,19 @@ In the game, a vampire has to pick up a key and reach the exit door on a grid wi
 - **Offline agents** (depth-first search and A*) compute the whole plan before the first move and then follow it.
 - **Real-time agents** (RTA* and LRTA*(k)) choose one move per tick by looking only at the neighboring states, and learn better heuristic values as they move.
 
+## Demo
+
+![A* solving level 6](docs/astar_level6.gif)
+
+A* solving level 6, slowed down: it picks up coins, uses the catapults to fly over the water, takes the key and reaches the exit in 78 actions.
+
 ## How it works
 
 - **Game model (`Estado`).** A state holds the position, whether the agent is flying and in which direction, the coins and key it carries, and the coins, keys and catapults still on the map. `simularMovimiento` applies one action following the game rules, and `equals`/`hashCode` cover the whole state.
 - **Depth-first search (`AgenteProfundidad`).** Recursive search with a closed set; it returns the first plan it finds.
-- **A* (`AgenteAStar`).** f = g + h, with a cost of 1 per action and the Manhattan distance to the exit as h. Ties are broken by lower h and then by insertion order, and a closed state is reopened if it is reached again with a lower cost.
-- **RTA* (`AgenteRTAStar`).** Each tick it moves to the neighbor with the lowest f and raises the h of the state it leaves to the second-best f, so it does not keep going back to the same dead end.
-- **LRTA*(k) (`AgenteLRTAStarK`).** Each tick it raises h for the current state to the value of its best neighbor plus one, and propagates the change to up to k = 5 states before moving.
+- **A\* (`AgenteAStar`).** f = g + h, with a cost of 1 per action and the Manhattan distance to the exit as h. Ties are broken by lower h and then by insertion order, and a closed state is reopened if it is reached again with a lower cost.
+- **RTA\* (`AgenteRTAStar`).** Each tick it moves to the neighbor with the lowest f and raises the h of the state it leaves to the second-best f, so it does not keep going back to the same dead end.
+- **LRTA\*(k) (`AgenteLRTAStarK`).** Each tick it raises h for the current state to the value of its best neighbor plus one, and propagates the change to up to k = 5 states before moving.
 
 ## Design decisions
 
@@ -44,7 +50,7 @@ Metrics printed by the agents on three levels of increasing size. The time is th
 
 The real-time agents expand one node per tick. LRTA*(k) updated its heuristic table 15, 3,395 and 363 times on levels 0, 5 and 6.
 
-- **A* finds the shortest plan on every level,** at the cost of expanding the most nodes among the offline agents (up to 2,622). Depth-first search expands far fewer nodes, but its plans are 15–78% longer.
+- **A\* finds the shortest plan on every level,** at the cost of expanding the most nodes among the offline agents (up to 2,622). Depth-first search expands far fewer nodes, but its plans are 15–78% longer.
 - **The real-time agents learn by walking,** so they need many more moves than A* (1,941 and 3,203 on level 5, against 188). LRTA*(k) needs more moves than RTA* on level 5 but fewer on level 6.
 - **Both real-time agents die on level 0.** Looking only one step ahead, they take a catapult that launches them south over water. When the bat hits the wall it is still over water, so there is no legal move left. The offline agents never commit to that flight, because they simulate it to the end before choosing.
 
@@ -79,6 +85,8 @@ gvgai-search-agents/
 │   ├── tracks/singlePlayer/
 │   │   └── MetricsProvider.java     # Collects and prints the metrics
 │   └── Runner.java                  # Plays one level with one agent
+├── docs/
+│   └── astar_level6.gif             # Demo above
 ├── game/                            # Game description and levels 0-8
 ├── setup.sh
 └── run.sh
